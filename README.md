@@ -57,12 +57,17 @@ Default global shortcuts (customizable in Settings > Shortcuts):
 ## Privacy and backups
 
 Projects, items, and time entries stay in the local SwiftData store at
-`~/Library/Application Support/default.store`. The Jira token is stored in
+`~/Library/Application Support/Threadline.store`. The Jira token is stored in
 Keychain. Jira requests go to the server you configure; Threadline does not
 write Jira worklogs.
 
-Quit Threadline before backing up the store, including `default.store-wal`
-and `default.store-shm` if present. Before upgrading an older build, keep a
+Earlier builds used SwiftData's default `~/Library/Application Support/default.store`.
+On first launch this build moves that store, along with its `-wal` and `-shm`
+files, to `Threadline.store`; if the move cannot complete, it keeps using
+`default.store` rather than starting with an empty database.
+
+Quit Threadline before backing up the store, including `Threadline.store-wal`
+and `Threadline.store-shm` if present. Before upgrading an older build, keep a
 backup: returning to that build may require restoring it, losing changes made
 since the backup. Do not run old and new builds together.
 
@@ -74,7 +79,11 @@ DMG to GitHub Releases. Configure these repository secrets first:
 - `DEV_SIGN_CERT`: base64-encoded, password-protected signing certificate
   and private key in PKCS#12 format.
 - `DEV_SIGN_PW`: password for that PKCS#12 file.
-- `APPLE_TEAM_ID` and `CODE_SIGN_IDENTITY`: Apple signing team and identity.
+
+The workflow reads the signing identity and team identifier from the imported
+certificate, so no separate team or identity settings are needed. To republish
+a release for an existing tag without moving it, run the workflow manually
+with that tag as input.
 
 The workflow signs the app but does not notarize it. An existing GitHub secret
 cannot be read back; use the original certificate and private key when setting

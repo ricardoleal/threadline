@@ -3,6 +3,59 @@ import Observation
 import SwiftData
 import SwiftUI
 
+/// Gives the SwiftData store an app-specific name instead of the framework
+/// default `default.store`, which every unsandboxed SwiftData app would share.
+enum StoreLocation {
+    static let fileName = "Threadline.store"
+    static let legacyFileName = "default.store"
+    /// SQLite write-ahead log and shared-memory files accompany the store.
+    private static let sidecarSuffixes = ["-wal", "-shm"]
+
+    static let directory = URL.applicationSupportDirectory
+
+    /// Store URL for SwiftData. Migrates a legacy `default.store` once; if that
+    /// cannot complete, keeps using the legacy store so no data is lost.
+    static func resolvedURL(in directory: URL = directory,
+                            fileManager: FileManager = .default) -> URL {
+        do {
+            return try migrate(in: directory, fileManager: fileManager)
+        } catch {
+            return directory.appending(path: legacyFileName)
+        }
+    }
+
+    /// Moves `default.store` and its sidecars to `Threadline.store`. Does
+    /// nothing when the destination already exists or there is nothing to move.
+    @discardableResult
+    static func migrate(in directory: URL = directory,
+                        fileManager: FileManager = .default) throws -> URL {
+        let destination = directory.appending(path: fileName)
+        let legacy = directory.appending(path: legacyFileName)
+        guard !fileManager.fileExists(atPath: destination.path(percentEncoded: false)),
+              fileManager.fileExists(atPath: legacy.path(percentEncoded: false)) else {
+            return destination
+        }
+
+        var moved: [(source: URL, target: URL)] = []
+        do {
+            // Sidecars first: a failure then leaves the legacy store itself intact.
+            for suffix in sidecarSuffixes + [""] {
+                let source = URL(fileURLWithPath: legacy.path(percentEncoded: false) + suffix)
+                guard fileManager.fileExists(atPath: source.path(percentEncoded: false)) else { continue }
+                let target = URL(fileURLWithPath: destination.path(percentEncoded: false) + suffix)
+                try fileManager.moveItem(at: source, to: target)
+                moved.append((source, target))
+            }
+        } catch {
+            for move in moved.reversed() {
+                try? fileManager.moveItem(at: move.target, to: move.source)
+            }
+            throw error
+        }
+        return destination
+    }
+}
+
 @MainActor
 final class ThreadlineAppDelegate: NSObject, NSApplicationDelegate {
     weak var engine: TimerEngine?
@@ -10,7 +63,10 @@ final class ThreadlineAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.applicationIconImage = Brand.appIconImage()
-        let container = try! ModelContainer(for: Project.self, WorkItem.self, TimeEntry.self)
+        let container = try! ModelContainer(
+            for: Project.self, WorkItem.self, TimeEntry.self,
+            configurations: ModelConfiguration(url: StoreLocation.resolvedURL())
+        )
         SeedData.insertIfEmpty(container.mainContext)
         let engine = TimerEngine(context: container.mainContext)
         self.engine = engine
