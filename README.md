@@ -8,7 +8,7 @@ Switch tasks, leave a note for later, and see your week by project.
 ## Features
 
 - Pomodoro and freestyle timers, with pause and resume.
-- Jira issues, local items, and configurable quick-start items.
+- Jira issues, local items, comment-only quick timers, and configurable quick-start items.
 - Weekly reports with notes, Salesforce links, and CSV or A4 PDF export.
 - Customizable global keyboard shortcuts and break reminders.
 - Local storage; Jira access is read-only. No Salesforce API integration or
@@ -28,7 +28,9 @@ To build from source, install Xcode:
 2. Open Threadline from the menu bar and choose Settings > Jira.
 3. Enter your Jira Server/Data Center HTTPS URL, Salesforce custom field ID,
    and personal access token. Save the token and test the connection.
-4. Open Start Work and refresh issues, or create a local item.
+4. Open Start Work and refresh issues, or create a local item. For work with no
+   Jira issue or project, type a comment under Quick timer in the menu bar and
+   press Return; repeated comments reuse the same item.
 
 Jira synchronization uses the configured JQL. Salesforce project-record URLs
 identify projects by record ID; name them under Settings > Projects. Other
@@ -44,7 +46,8 @@ items already in a store are not automatically removed.
 Reports cover Monday through Sunday. Choose hours/minutes or decimal hours,
 edit entries, and export CSV or PDF. Breaks count toward projects by default;
 change this in Reports or Settings > Timer. Segments under five seconds are
-not recorded.
+not recorded. Time from comment-only quick timers has no project and appears
+in the Unassigned (no project) row.
 
 Default global shortcuts (customizable in Settings > Shortcuts):
 

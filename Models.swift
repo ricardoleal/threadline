@@ -74,6 +74,40 @@ final class WorkItem {
     var label: String { jiraKey.map { "\($0) \(title)" } ?? title }
 }
 
+/// A comment-only timer for work with no Jira issue and no project. The comment
+/// becomes the item title so it shows in the menu bar and in reports.
+enum QuickTimer {
+    /// Trims surrounding whitespace; an empty result means nothing to start.
+    static func comment(from text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Finds the local item for a comment, creating one when needed. Reusing the
+    /// same item keeps repeated comments together instead of piling up copies.
+    @MainActor
+    static func item(for text: String, in context: ModelContext) throws -> WorkItem? {
+        let title = comment(from: text)
+        guard !title.isEmpty else { return nil }
+        let candidates = try context.fetch(FetchDescriptor<WorkItem>())
+        if let existing = candidates.first(where: {
+            $0.jiraKey == nil && !$0.isQuick && $0.project == nil
+                && $0.title.localizedCaseInsensitiveCompare(title) == .orderedSame
+        }) {
+            return existing
+        }
+        try context.save()
+        let item = WorkItem(title: title)
+        context.insert(item)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        return item
+    }
+}
+
 /// One block of tracked time (focus or break). Stored locally; Reports sums these up.
 @Model
 final class TimeEntry {

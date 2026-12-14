@@ -39,7 +39,10 @@ final class MenuNavigation {
 struct MenuBarView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(MenuNavigation.self) private var menu
+    @Environment(\.modelContext) private var context
     @State private var quitError: String?
+    @State private var quickTimerError: String?
+    @State private var quickComment = ""
     @State private var choosingBreak = false
     @AppStorage("timerMode") private var nextMode = TimerMode.pomodoro
     let openReports: () -> Void
@@ -51,7 +54,7 @@ struct MenuBarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let error = quitError ?? engine.persistenceError {
+            if let error = quickTimerError ?? quitError ?? engine.persistenceError {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
@@ -60,6 +63,7 @@ struct MenuBarView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Button("Dismiss") {
+                        quickTimerError = nil
                         quitError = nil
                         engine.clearPersistenceError()
                     }
@@ -233,6 +237,17 @@ struct MenuBarView: View {
             }
             .padding(.horizontal, -8)
 
+            Divider()
+            Text("Quick timer").font(.caption).fontWeight(.semibold).foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                TextField("Just a comment — no project", text: $quickComment)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { startQuickTimer() }
+                    .help("Starts a timer with a comment instead of a Jira issue or project")
+                Button("Start") { startQuickTimer() }
+                    .disabled(QuickTimer.comment(from: quickComment).isEmpty)
+            }
+
             if !sortedPaused.isEmpty {
                 Divider()
                 Text("Paused").font(.caption).fontWeight(.semibold).foregroundStyle(.secondary)
@@ -345,6 +360,27 @@ struct MenuBarView: View {
             choosingBreak = true
         } else {
             engine.pause()
+        }
+    }
+
+    private func startQuickTimer() {
+        guard !QuickTimer.comment(from: quickComment).isEmpty else { return }
+        do {
+            guard let item = try QuickTimer.item(for: quickComment, in: context) else { return }
+            guard engine.current?.persistentModelID != item.persistentModelID else {
+                quickComment = ""
+                return
+            }
+            engine.start(item)
+            quickComment = ""
+            if let error = engine.persistenceError {
+                quickTimerError = "Could not save the previous timer: \(error)"
+                engine.clearPersistenceError()
+            } else {
+                quickTimerError = nil
+            }
+        } catch {
+            quickTimerError = error.localizedDescription
         }
     }
 
