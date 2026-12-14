@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Threadline — Never lose your thread. Native macOS menu-bar timer for Jira issues and project timesheets.">
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121722"/>
+      <stop offset="1" stop-color="#090C11"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="240" cy="320" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4C9AFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#4C9AFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#202A3C"/>
+      <stop offset="1" stop-color="#0E1219"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="640" fill="url(#page)"/>
+  <rect width="1280" height="640" fill="url(#halo)"/>
+
+  <!-- thread running into the icon -->
+  <path d="M0 320 H130" stroke="#4C9AFF" stroke-width="6" stroke-linecap="round" fill="none"/>
+
+  <svg x="60" y="140" width="360" height="360" viewBox="0 0 1024 1024" role="img" aria-label="Threadline app icon">
+    <g filter="url(#sh)"><rect x="100" y="100" width="824" height="824" rx="188" fill="url(#bg)"/></g>
+    <rect x="101" y="101" width="822" height="822" rx="187" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2"/>
+    <path d="M210 512 H814" stroke="#4C9AFF" stroke-width="44" stroke-linecap="round" fill="none"/>
+    <circle cx="210" cy="512" r="30" fill="#141A26" stroke="#4C9AFF" stroke-width="18"/>
+    <circle cx="814" cy="512" r="30" fill="#141A26" stroke="#4C9AFF" stroke-width="18"/>
+    <circle cx="512" cy="512" r="216" fill="#141A26"/>
+    <circle cx="512" cy="512" r="190" fill="none" stroke="#2B3447" stroke-width="52"/>
+    <path d="M512 322 A190 190 0 1 1 331.3 570.7" fill="none" stroke="#4C9AFF" stroke-width="52" stroke-linecap="round"/>
+    <circle cx="331.3" cy="570.7" r="34" fill="#F5A524"/>
+    <path d="M386 512 H638" stroke="#4C9AFF" stroke-opacity="0.55" stroke-width="22" stroke-linecap="round" stroke-dasharray="1 46" fill="none"/>
+  </svg>
+  <rect x="95" y="175" width="290" height="290" rx="67" fill="none" stroke="#4C9AFF" stroke-opacity="0.35" stroke-width="2"/>
+
+  <text x="446" y="248" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Display', Inter, sans-serif" font-size="96" font-weight="700" letter-spacing="-2.5" fill="#F4F6FA">Threadline</text>
+  <text x="450" y="308" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.5" fill="#C8D6EC">Never lose your thread.</text>
+  <text x="450" y="362" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" font-size="21" fill="#939EAE">Native macOS menu-bar timer for Jira issues and timesheets.</text>
+  <text x="450" y="394" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" font-size="21" fill="#939EAE">Pause for meetings, switch issues in one click, resume in place.</text>
+
+  <rect x="450" y="438" width="228" height="44" rx="22" fill="#171E2B" stroke="#2A354B" stroke-width="1.5"/>
+  <text x="564" y="466" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" font-size="16.5" font-weight="500" fill="#E6EAF2">Pomodoro &amp; Freestyle</text>
+
+  <rect x="690" y="438" width="232" height="44" rx="22" fill="#171E2B" stroke="#2A354B" stroke-width="1.5"/>
+  <text x="806" y="466" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" font-size="16.5" font-weight="500" fill="#E6EAF2">Pause &amp; resume notes</text>
+
+  <rect x="934" y="438" width="246" height="44" rx="22" fill="#171E2B" stroke="#2A354B" stroke-width="1.5"/>
+  <text x="1057" y="466" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" font-size="16.5" font-weight="500" fill="#E6EAF2">Project timesheet &amp; CSV</text>
+
+  <text x="450" y="596" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="15" fill="#6E85A6">github.com/ricardoleal/threadline</text>
+  <text x="1180" y="596" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" font-size="15.5" fill="#7F8A9A">Local-first · SwiftUI · SwiftData · macOS 14+</text>
+</svg>
