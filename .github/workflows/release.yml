@@ -48,26 +48,22 @@ jobs:
           password="$(openssl rand -base64 24)"
           trap 'rm -f "$cert"' EXIT
           printf '%s' "$DEV_SIGN_CERT" | base64 --decode -o "$cert"
-          echo "--- p12 file ---"
-          ls -l "$cert"
-          file "$cert"
-          openssl pkcs12 -in "$cert" -info -noout -passin "pass:$DEV_SIGN_PW" || true
+          p12_info="$(openssl pkcs12 -in "$cert" -info -noout -passin "pass:$DEV_SIGN_PW" 2>&1 || true)"
+          echo "$p12_info"
+          if [[ "$p12_info" != *"Certificate bag"* ]]; then
+            echo "DEV_SIGN_CERT must be a base64 PKCS#12 holding both the signing certificate" >&2
+            echo "and its private key (or DEV_SIGN_PW is wrong); this one has no certificate." >&2
+            exit 1
+          fi
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
           security import "$cert" -P "$DEV_SIGN_PW" -A -t cert -f pkcs12 -k "$keychain"
           security list-keychains -d user -s "$keychain"
-          echo "--- codesigning identities (valid) ---"
-          security find-identity -v -p codesigning "$keychain" || true
-          echo "--- codesigning identities (all) ---"
-          security find-identity -p codesigning "$keychain" || true
-          echo "--- certificates ---"
-          security find-certificate -a "$keychain" || true
-          security find-certificate -a -p "$keychain" | openssl x509 -noout -subject -enddate || true
           identities="$(security find-identity -v -p codesigning "$keychain")"
-          echo "$identities"
-          if ! grep -q '^  1) ' <<<"$identities"; then
-            echo "No code signing identity available in the imported keychain." >&2
+          if [[ "$identities" != *"  1) "* ]]; then
+            echo "$identities" >&2
+            echo "No valid code signing identity in the imported keychain." >&2
             exit 1
           fi
 
