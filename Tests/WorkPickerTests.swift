@@ -23,6 +23,12 @@ struct WorkPickerTests {
             _ = try JiraClient.serverURL(JiraClient.defaultServer)
             preconditionFailure("Accepted an unconfigured Jira server")
         } catch JiraError.invalidServer {}
+        // Nothing deployment-specific may ship as default: server, field, and
+        // query are per-user settings.
+        precondition(JiraClient.defaultServer.isEmpty,
+                     "Jira server must not ship with a default value")
+        precondition(JiraClient.defaultSalesforceField.isEmpty,
+                     "Salesforce field must not ship with a default value")
         do {
             _ = try JiraClient.issueFieldsQuery(salesforceField: JiraClient.defaultSalesforceField)
             preconditionFailure("Accepted an unconfigured Salesforce field")
