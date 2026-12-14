@@ -17,50 +17,49 @@ enum Brand {
         return "Version \(short) (\(build))"
     }
 
-    /// Crisp monochrome template icon for the macOS menu bar derived from images/logo.svg.
+    /// Crisp monochrome template icon for the macOS menu bar, traced from the
+    /// stopwatch glyph: dial, hands, and the two "wings" above the dial.
     static func statusBarImage() -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let image = NSImage(size: size, flipped: true) { _ in
-            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            let stroke = NSColor.black.cgColor
-            ctx.setStrokeColor(stroke)
-            ctx.setFillColor(stroke)
-            ctx.setLineCap(.round)
+            NSColor.black.setStroke()
+            NSColor.black.setFill()
 
-            // Left and right thread stems + anchor rings
-            ctx.setLineWidth(1.5)
-            ctx.strokeEllipse(in: CGRect(x: 1.0, y: 7.4, width: 3.2, height: 3.2))
-            ctx.strokeEllipse(in: CGRect(x: 13.8, y: 7.4, width: 3.2, height: 3.2))
+            let dial = NSBezierPath(ovalIn: NSRect(x: 3, y: 4.4, width: 12, height: 12))
+            dial.lineWidth = 1.5
+            dial.stroke()
 
-            ctx.move(to: CGPoint(x: 4.2, y: 9.0))
-            ctx.addLine(to: CGPoint(x: 5.5, y: 9.0))
-            ctx.move(to: CGPoint(x: 12.5, y: 9.0))
-            ctx.addLine(to: CGPoint(x: 13.8, y: 9.0))
-            ctx.strokePath()
+            let hands = NSBezierPath()
+            hands.lineWidth = 1.5
+            hands.lineCapStyle = .round
+            hands.lineJoinStyle = .round
+            hands.move(to: NSPoint(x: 9, y: 10.4))
+            hands.line(to: NSPoint(x: 9, y: 7))
+            hands.move(to: NSPoint(x: 9, y: 10.4))
+            hands.line(to: NSPoint(x: 11.4, y: 11.9))
+            hands.stroke()
 
-            // Faint full ring track
-            ctx.saveGState()
-            ctx.setAlpha(0.32)
-            ctx.setLineWidth(1.8)
-            ctx.strokeEllipse(in: CGRect(x: 4.9, y: 4.9, width: 8.2, height: 8.2))
-            ctx.restoreGState()
+            let leftWing = NSBezierPath()
+            leftWing.move(to: NSPoint(x: 9, y: 4.4))
+            leftWing.curve(to: NSPoint(x: 5.7, y: 3),
+                           controlPoint1: NSPoint(x: 8.3, y: 3),
+                           controlPoint2: NSPoint(x: 7, y: 2.5))
+            leftWing.curve(to: NSPoint(x: 9, y: 4.4),
+                           controlPoint1: NSPoint(x: 6.3, y: 4.2),
+                           controlPoint2: NSPoint(x: 7.6, y: 4.7))
+            leftWing.close()
+            leftWing.fill()
 
-            // Active progress arc (12 o'clock clockwise to ~8:20, matching images/logo.svg)
-            ctx.setLineWidth(1.9)
-            ctx.addArc(center: CGPoint(x: 9.0, y: 9.0), radius: 4.1,
-                       startAngle: -.pi / 2, endAngle: .pi * 0.88, clockwise: false)
-            ctx.strokePath()
-
-            // Cursor bead on arc tip
-            let tipAngle = CGFloat.pi * 0.88
-            let tipX = 9.0 + 4.1 * cos(tipAngle)
-            let tipY = 9.0 + 4.1 * sin(tipAngle)
-            ctx.fillEllipse(in: CGRect(x: tipX - 1.35, y: tipY - 1.35, width: 2.7, height: 2.7))
-
-            // Three subtle center thread dots
-            for dotX in [7.4, 9.0, 10.6] {
-                ctx.fillEllipse(in: CGRect(x: dotX - 0.55, y: 9.0 - 0.55, width: 1.1, height: 1.1))
-            }
+            let rightWing = NSBezierPath()
+            rightWing.move(to: NSPoint(x: 9, y: 4.4))
+            rightWing.curve(to: NSPoint(x: 11.4, y: 2.2),
+                            controlPoint1: NSPoint(x: 9.3, y: 3.2),
+                            controlPoint2: NSPoint(x: 10.2, y: 2.4))
+            rightWing.curve(to: NSPoint(x: 9, y: 4.4),
+                            controlPoint1: NSPoint(x: 11.4, y: 3.4),
+                            controlPoint2: NSPoint(x: 10.5, y: 4.2))
+            rightWing.close()
+            rightWing.fill()
             return true
         }
         image.isTemplate = true
