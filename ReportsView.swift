@@ -41,7 +41,7 @@ enum ReportWeek {
     }
 
     enum RowID: Hashable {
-        case project(String), meetings, unassigned
+        case project(String), item(PersistentIdentifier), unassigned
     }
 
     struct Row {
@@ -71,8 +71,18 @@ enum ReportWeek {
         for e in entries where e.start >= weekStart && e.start < end && (includeBreaks || !e.isBreak) {
             let day = (calendar.component(.weekday, from: e.start) + 5) % 7 // Monday = 0
             let project = e.item?.project
-            let id: RowID = project.map { .project($0.key) } ?? (e.item?.isQuick == true ? .meetings : .unassigned)
-            let name = project?.displayName ?? (e.item?.isQuick == true ? "Meetings (no project)" : "Unassigned (no project)")
+            let id: RowID
+            let name: String
+            if let project {
+                id = .project(project.key)
+                name = project.displayName
+            } else if let item = e.item {
+                id = .item(item.persistentModelID)
+                name = "\(item.label) (no project)"
+            } else {
+                id = .unassigned
+                name = "Unassigned (no project)"
+            }
             var row = byID[id] ?? Row(id: id, name: name, project: project)
             row.hours[day] += e.seconds / 3600
             if let item = e.item { row.items.append(item) }

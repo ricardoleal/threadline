@@ -276,12 +276,39 @@ struct WorkPickerTests {
         precondition(reportRows[0].notes.map(\.text) == ["Align sensors", "Verify signal"])
         let excludedBreaks = ReportWeek.breakHours(entries: weekEntries, weekStart: monday, calendar: calendar)
         precondition(excludedBreaks == [0.25, 0, 600.0 / 3600, 0, 0, 0, 0])
-        var secondRow = ReportWeek.Row(id: .meetings, name: "Orbit planning", project: nil)
+        var secondRow = ReportWeek.Row(id: .unassigned, name: "Orbit planning", project: nil)
         secondRow.hours[0] = 0.5
         secondRow.hours[6] = 0.25
         precondition(ReportWeek.dailyHours(reportRows + [secondRow]) == [1.5, 0, 0, 0, 0, 60.0 / 3600, 0.25 + 5.0 / 3600])
         precondition(secondRow.totalHours == 0.75)
         precondition(ReportWeek.dailyHours([]) == Array(repeating: 0, count: 7))
+
+        // Items with no project get their own rows named after the item, so
+        // comment-only quick timers show their comment instead of "Unassigned".
+        let quickComment = WorkItem(title: "Email triage")
+        let quickMeeting = WorkItem(title: "1:1s", isQuick: true, quickOrder: 0)
+        func unassignedEntry(_ item: WorkItem?, day: Int, seconds: TimeInterval) -> TimeEntry {
+            let start = calendar.date(byAdding: .day, value: day, to: monday)!
+            let entry = TimeEntry(start: start, end: start.addingTimeInterval(seconds), note: "")
+            entry.item = item
+            return entry
+        }
+        let unassignedRows = ReportWeek.rows(
+            entries: [
+                unassignedEntry(quickComment, day: 0, seconds: 1800),
+                unassignedEntry(quickComment, day: 1, seconds: 900),
+                unassignedEntry(quickMeeting, day: 0, seconds: 600),
+                unassignedEntry(nil, day: 2, seconds: 300)
+            ],
+            weekStart: monday,
+            calendar: calendar,
+            includeBreaks: false
+        )
+        precondition(unassignedRows.map(\.name).sorted()
+                     == ["1:1s (no project)", "Email triage (no project)", "Unassigned (no project)"])
+        let commentRow = unassignedRows.first { $0.name == "Email triage (no project)" }
+        precondition(commentRow?.hours[0] == 0.5 && commentRow?.hours[1] == 0.25)
+        precondition(unassignedRows.first { $0.name == "Unassigned (no project)" }?.hours[2] == 300.0 / 3600)
 
         // Unit formatting checks
         precondition(ReportWeek.displayHours(0, format: .hoursMinutes) == "–")
