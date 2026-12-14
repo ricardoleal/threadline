@@ -1,9 +1,19 @@
-# Threadline
-
 ![Threadline: Never lose your thread.](./images/banner.svg)
 
 A native macOS menu bar timer for Jira work and manual Salesforce timesheets.
 Switch tasks, leave a note for later, and see your week by project.
+
+**Personal project.** Threadline is built for my own daily use and is not a
+general-purpose Jira or Salesforce integration. Use it only if your setup
+meets these requirements:
+
+- A self-hosted Jira Server/Data Center instance reachable over HTTPS, with a
+  personal access token.
+- Jira issues that carry Salesforce record links (the app opens and maps
+  those links; it does not call the Salesforce API).
+
+Deeper Salesforce integration may be added later if API access becomes
+available.
 
 ## Features
 
@@ -55,11 +65,11 @@ appended). Only entries without any item use the Unassigned (no project) row.
 
 Default global shortcuts (customizable in Settings > Shortcuts):
 
-| Shortcut | Action |
-| --- | --- |
-| `⌃⌥⌘T` | Start, pause, or resume |
-| `⌃⌥⌘S` | Stop |
-| `⌃⌥⌘L` | Open or close the popover |
+| Shortcut | Action                    |
+| -------- | ------------------------- |
+| `⌃⌥⌘T`   | Start, pause, or resume   |
+| `⌃⌥⌘S`   | Stop                      |
+| `⌃⌥⌘L`   | Open or close the popover |
 
 ## Privacy and backups
 
