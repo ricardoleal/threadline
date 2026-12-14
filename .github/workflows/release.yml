@@ -4,9 +4,18 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # Allows republishing a release for an existing tag without moving it.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish, e.g. v0.0.1"
+        required: true
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
@@ -18,8 +27,6 @@ jobs:
 
       - name: Validate release version
         id: version
-        env:
-          TAG: ${{ github.ref_name }}
         run: |
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Expected a release tag in the form v1.2.3." >&2
@@ -33,6 +40,7 @@ jobs:
           DEV_SIGN_PW: ${{ secrets.DEV_SIGN_PW }}
         run: |
           set -euo pipefail
+          trap 'echo "Failed command: $BASH_COMMAND" >&2' ERR
           : "${DEV_SIGN_CERT:?Missing DEV_SIGN_CERT}"
           : "${DEV_SIGN_PW:?Missing DEV_SIGN_PW}"
           cert="$RUNNER_TEMP/threadline-signing.p12"
@@ -43,9 +51,10 @@ jobs:
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
-          security import "$cert" -P "$DEV_SIGN_PW" -T /usr/bin/codesign -f pkcs12 -k "$keychain"
+          security import "$cert" -P "$DEV_SIGN_PW" -A -t cert -f pkcs12 -k "$keychain"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
           security list-keychains -d user -s "$keychain"
+          security find-identity -v -p codesigning "$keychain"
 
       - name: Build signed universal app
         env:
@@ -68,7 +77,6 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: gh release create "$TAG" "$RUNNER_TEMP/Threadline.dmg" --verify-tag --generate-notes
 
       - name: Remove temporary keychain
