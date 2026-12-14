@@ -48,13 +48,6 @@ jobs:
           password="$(openssl rand -base64 24)"
           trap 'rm -f "$cert"' EXIT
           printf '%s' "$DEV_SIGN_CERT" | base64 --decode -o "$cert"
-          p12_info="$(openssl pkcs12 -in "$cert" -info -noout -passin "pass:$DEV_SIGN_PW" 2>&1 || true)"
-          echo "$p12_info"
-          if [[ "$p12_info" != *"Certificate bag"* ]]; then
-            echo "DEV_SIGN_CERT must be a base64 PKCS#12 holding both the signing certificate" >&2
-            echo "and its private key (or DEV_SIGN_PW is wrong); this one has no certificate." >&2
-            exit 1
-          fi
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
@@ -63,8 +56,14 @@ jobs:
           identities="$(security find-identity -v -p codesigning "$keychain")"
           identity="$(sed -n 's/^ *[0-9]*) [0-9A-F]\{40\} "\(.*\)"$/\1/p' <<<"$identities" | head -1)"
           if [[ -z "$identity" ]]; then
+            cert_count="$(security find-certificate -a -p "$keychain" | grep -c 'BEGIN CERTIFICATE' || true)"
             echo "$identities" >&2
-            echo "No valid code signing identity in the imported keychain." >&2
+            if [[ "$cert_count" -eq 0 ]]; then
+              echo "DEV_SIGN_CERT holds no certificate; it must be a PKCS#12 with the" >&2
+              echo "signing certificate and its private key (or DEV_SIGN_PW is wrong)." >&2
+            else
+              echo "The imported certificate has no usable private key, or its chain is untrusted." >&2
+            fi
             exit 1
           fi
           team="$(security find-certificate -a -p "$keychain" |
