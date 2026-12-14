@@ -121,6 +121,8 @@ struct ReportsView: View {
     @State private var linkingProjectKey: String?
     @State private var draftProjectLink = ""
     @State private var showEntries = false
+    @State private var pdfPreview: PDFPreview?
+    @State private var pendingPDFSave: PDFPreview?
 
     private static var calendar: Calendar {
         var c = Calendar(identifier: .iso8601) // weeks start on Monday
@@ -308,6 +310,12 @@ struct ReportsView: View {
         }
         .padding(20)
         .frame(minWidth: 720, minHeight: 360)
+        .sheet(item: $pdfPreview, onDismiss: savePendingPDF) { preview in
+            PDFPreviewSheet(preview: preview) {
+                pendingPDFSave = preview
+                pdfPreview = nil
+            }
+        }
     }
 
     @ViewBuilder
@@ -453,9 +461,8 @@ struct ReportsView: View {
 
     private func exportPDF() {
         exportError = nil
-        let pdfData: Data
         do {
-            pdfData = try ReportPDF.data(
+            let pdfData = try ReportPDF.data(
                 weekNumber: weekNumber,
                 weekYear: weekYear,
                 weekTitle: weekTitle,
@@ -464,22 +471,79 @@ struct ReportsView: View {
                 timeFormat: timeFormat,
                 noteDay: noteDay
             )
+            pdfPreview = PDFPreview(data: pdfData, filename: "\(exportBaseFilename).pdf")
         } catch {
             exportError = error.localizedDescription
-            return
         }
+    }
+
+    private func savePendingPDF() {
+        guard let preview = pendingPDFSave else { return }
+        pendingPDFSave = nil
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.pdf]
-        panel.nameFieldStringValue = "\(exportBaseFilename).pdf"
+        panel.nameFieldStringValue = preview.filename
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             do {
-                try pdfData.write(to: url, options: .atomic)
+                try preview.data.write(to: url, options: .atomic)
             } catch {
                 exportError = error.localizedDescription
             }
         }
     }
+}
+
+/// Generated PDF waiting to be previewed and saved.
+private struct PDFPreview: Identifiable {
+    let id = UUID()
+    let data: Data
+    let filename: String
+}
+
+private struct PDFPreviewSheet: View {
+    let preview: PDFPreview
+    let onSave: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PDFKitView(data: preview.data)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityLabel("PDF preview")
+            Divider()
+            HStack(spacing: 10) {
+                Text(preview.filename)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save…") { onSave() }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(12)
+        }
+        .frame(minWidth: 600, idealWidth: 700, minHeight: 500, idealHeight: 640)
+    }
+}
+
+private struct PDFKitView: NSViewRepresentable {
+    let data: Data
+
+    func makeNSView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.displayMode = .singlePageContinuous
+        view.displayDirection = .vertical
+        view.backgroundColor = .windowBackgroundColor
+        view.document = PDFDocument(data: data)
+        view.autoScales = true
+        return view
+    }
+
+    func updateNSView(_ view: PDFView, context: Context) {}
 }
 
 private struct ReportEntryRow: View {
