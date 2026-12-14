@@ -45,7 +45,9 @@ items already in a store are not automatically removed.
 
 Reports cover Monday through Sunday. Choose hours/minutes or decimal hours,
 edit entries, and export CSV or PDF. Exporting PDF opens a preview of the
-generated timesheet with Save and Cancel before the save dialog. Breaks count toward projects by default;
+generated timesheet with Save and Cancel before the save dialog. Optional name
+and email from Settings > Profile appear in the PDF first-page header. Breaks
+count toward projects by default;
 change this in Reports or Settings > Timer. Segments under five seconds are
 not recorded. Time with no project gets its own row named after the item
 (for example, the comment of a comment-only quick timer, with "(no project)"

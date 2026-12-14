@@ -31,6 +31,7 @@ struct SettingsView: View {
             case .list: settingsList
             case .jira: JiraSettings()
             case .timer: TimerSettings()
+            case .profile: ProfileSettings()
             case .shortcuts: ShortcutsSettings()
             case .quickItems: QuickItemsSettings()
             case .projects: ProjectsSettings()
@@ -45,6 +46,7 @@ struct SettingsView: View {
         case .list: "Settings"
         case .jira: "Jira"
         case .timer: "Timer"
+        case .profile: "Profile"
         case .shortcuts: "Shortcuts"
         case .quickItems: "Quick Items"
         case .projects: "Projects"
@@ -56,6 +58,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             settingsRow("Jira", symbol: "link", page: .jira)
             settingsRow("Timer", symbol: "timer", page: .timer)
+            settingsRow("Profile", symbol: "person.crop.circle", page: .profile)
             settingsRow("Shortcuts", symbol: "command", page: .shortcuts)
             settingsRow("Quick Items", symbol: "bolt", page: .quickItems)
             settingsRow("Projects", symbol: "folder", page: .projects)
@@ -186,6 +189,23 @@ struct JiraSettings: View {
         } catch {
             menu.jiraError = error.localizedDescription
         }
+    }
+}
+
+struct ProfileSettings: View {
+    @AppStorage("profileName") private var name = ""
+    @AppStorage("profileEmail") private var email = ""
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Name", text: $name)
+                TextField("Email", text: $email)
+            } footer: {
+                Text("Shown in the header of exported PDF timesheets. Stored only on this Mac.")
+            }
+        }
+        .formStyle(.grouped)
     }
 }
 

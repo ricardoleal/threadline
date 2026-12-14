@@ -104,6 +104,9 @@ enum Prefs {
     static var resumeWithRemaining: Bool { flag("resumeWithRemaining", true) }
     static var autoStartBreaks: Bool { flag("autoStartBreaks", true) }
     static var countBreaksInProject: Bool { flag("countBreaksInProject", true) }
+    /// Identity shown on exported PDF timesheets.
+    static var profileName: String { text("profileName") }
+    static var profileEmail: String { text("profileEmail") }
     static var playSound: Bool { flag("playSound", true) }
     static var reminderSound: TimerSound {
         TimerSound(rawValue: UserDefaults.standard.string(forKey: "reminderSound") ?? "") ?? .glass
@@ -127,5 +130,9 @@ enum Prefs {
 
     private static func flag(_ key: String, _ fallback: Bool) -> Bool {
         UserDefaults.standard.object(forKey: key) as? Bool ?? fallback
+    }
+
+    private static func text(_ key: String) -> String {
+        (UserDefaults.standard.string(forKey: key) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

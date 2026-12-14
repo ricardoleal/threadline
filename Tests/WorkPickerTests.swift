@@ -333,6 +333,8 @@ struct WorkPickerTests {
             rows: linkedReportRows,
             excludedBreakHours: excludedBreaks,
             timeFormat: .hoursMinutes,
+            userName: "Ada Lovelace",
+            userEmail: "ada@example.com",
             noteDay: { _ in "Sat" }
         )
         guard let pdfDoc = PDFDocument(data: pdfData), let firstPage = pdfDoc.page(at: 0) else {
@@ -346,7 +348,9 @@ struct WorkPickerTests {
         precondition(pdfText.contains("Threadline Weekly Timesheet")
                      && pdfText.contains("Week 11 (2031)")
                      && pdfText.contains("Solstice Array")
-                     && pdfText.contains("Align sensors"),
+                     && pdfText.contains("Align sensors")
+                     && pdfText.contains("Ada Lovelace")
+                     && pdfText.contains("ada@example.com"),
                      "PDF missing expected text: \(pdfText)")
         precondition(firstPage.annotations.contains { $0.url?.absoluteString == fixtureProjectURL },
                      "PDF missing clickable Salesforce project link annotation")

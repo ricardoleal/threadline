@@ -7,7 +7,7 @@ import SwiftUI
 @Observable
 final class MenuNavigation {
     enum Page { case home, work, settings }
-    enum SettingsPage { case list, jira, timer, shortcuts, quickItems, projects, about }
+    enum SettingsPage { case list, jira, timer, profile, shortcuts, quickItems, projects, about }
     enum WorkPage { case list, addJira, addLocal, details }
 
     var page: Page = .home

@@ -469,6 +469,8 @@ struct ReportsView: View {
                 rows: rows,
                 excludedBreakHours: excludedBreakHours,
                 timeFormat: timeFormat,
+                userName: Prefs.profileName,
+                userEmail: Prefs.profileEmail,
                 noteDay: noteDay
             )
             pdfPreview = PDFPreview(data: pdfData, filename: "\(exportBaseFilename).pdf")
@@ -762,6 +764,8 @@ enum ReportPDF {
         rows: [ReportWeek.Row],
         excludedBreakHours: [Double],
         timeFormat: ReportTimeFormat = .hoursMinutes,
+        userName: String = "",
+        userEmail: String = "",
         noteDay: @escaping (Date) -> String
     ) throws -> Data {
         let projectLinks: [ReportWeek.RowID: URL] = Dictionary(uniqueKeysWithValues: rows.compactMap { row in
@@ -812,6 +816,8 @@ enum ReportPDF {
                 excludedBreakHours: excludedBreakHours,
                 projectLinks: projectLinks,
                 timeFormat: timeFormat,
+                userName: userName,
+                userEmail: userEmail,
                 spec: spec,
                 pageNumber: index + 1,
                 totalPages: pages.count,
@@ -953,6 +959,8 @@ private struct ReportPDFPageView: View {
     let excludedBreakHours: [Double]
     let projectLinks: [ReportWeek.RowID: URL]
     let timeFormat: ReportTimeFormat
+    let userName: String
+    let userEmail: String
     let spec: ReportPDF.PageSpec
     let pageNumber: Int
     let totalPages: Int
@@ -960,6 +968,12 @@ private struct ReportPDFPageView: View {
 
     private var totalExcludedBreaks: Double { excludedBreakHours.reduce(0, +) }
     private var weekBadge: String { String(format: "Week %02d (%04d) · %@", weekNumber, weekYear, weekTitle) }
+    private var identity: String {
+        [userName, userEmail]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
 
     private func cellText(_ hours: Double) -> String {
         ReportWeek.displayHours(hours, format: timeFormat)
@@ -983,6 +997,11 @@ private struct ReportPDFPageView: View {
                         Text(weekBadge)
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(muted)
+                        if !identity.isEmpty {
+                            Text(identity)
+                                .font(.system(size: 9.5))
+                                .foregroundStyle(muted)
+                        }
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
