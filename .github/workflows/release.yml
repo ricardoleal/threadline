@@ -61,16 +61,28 @@ jobs:
           security import "$cert" -P "$DEV_SIGN_PW" -A -t cert -f pkcs12 -k "$keychain"
           security list-keychains -d user -s "$keychain"
           identities="$(security find-identity -v -p codesigning "$keychain")"
-          if [[ "$identities" != *"  1) "* ]]; then
+          identity="$(sed -n 's/^ *[0-9]*) [0-9A-F]\{40\} "\(.*\)"$/\1/p' <<<"$identities" | head -1)"
+          if [[ -z "$identity" ]]; then
             echo "$identities" >&2
             echo "No valid code signing identity in the imported keychain." >&2
             exit 1
           fi
+          team="$(security find-certificate -a -p "$keychain" |
+            openssl x509 -noout -subject -nameopt multiline |
+            awk -F' = ' '/^ *organizationalUnitName *= /{print $2; exit}')"
+          if [[ -z "$team" ]]; then
+            echo "Could not read the team identifier from the imported certificate." >&2
+            exit 1
+          fi
+          echo "Using identity: $identity"
+          echo "Using team: $team"
+          {
+            echo "CODE_SIGN_IDENTITY=$identity"
+            echo "APPLE_TEAM_ID=$team"
+          } >> "$GITHUB_ENV"
 
       - name: Build signed universal app
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
