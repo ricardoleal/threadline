@@ -53,6 +53,13 @@ jobs:
           security unlock-keychain -p "$password" "$keychain"
           security import "$cert" -P "$DEV_SIGN_PW" -A -t cert -f pkcs12 -k "$keychain"
           security list-keychains -d user -s "$keychain"
+          echo "--- codesigning identities (valid) ---"
+          security find-identity -v -p codesigning "$keychain" || true
+          echo "--- codesigning identities (all) ---"
+          security find-identity -p codesigning "$keychain" || true
+          echo "--- certificates ---"
+          security find-certificate -a "$keychain" || true
+          security find-certificate -a -p "$keychain" | openssl x509 -noout -subject -enddate || true
           identities="$(security find-identity -v -p codesigning "$keychain")"
           echo "$identities"
           if ! grep -q '^  1) ' <<<"$identities"; then
