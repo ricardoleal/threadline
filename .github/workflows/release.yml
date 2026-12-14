@@ -12,7 +12,9 @@ jobs:
   release:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      # v7+ is required: this repository uses SHA-256 object IDs, and older
+      # checkout versions run `git init` as SHA-1 and fail to fetch.
+      - uses: actions/checkout@v7
 
       - name: Validate release version
         id: version
